@@ -34,8 +34,13 @@ def main() -> None:
     assert (width, height) == (1024, 1024), f"entry.png is {width}x{height}"
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCE, output_dir / "entry.png")
-    print(f"Wrote {output_dir / 'entry.png'} ({len(data)} bytes)")
+    target = output_dir / "entry.png"
+    shutil.copyfile(SOURCE, target)
+    # Read the copy back: the grader must receive exactly the picture
+    # that passed the gate above, never a truncated or swapped file.
+    written = target.read_bytes()
+    assert written == data, "copied entry.png differs from the source"
+    print(f"Wrote {target} ({len(written)} bytes, verified identical)")
 
 
 if __name__ == "__main__":
